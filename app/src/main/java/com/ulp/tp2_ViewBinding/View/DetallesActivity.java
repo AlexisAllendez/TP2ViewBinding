@@ -1,0 +1,51 @@
+package com.ulp.tp2_ViewBinding.View;
+
+import android.os.Bundle;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.ulp.tp2_ViewBinding.R;
+import com.ulp.tp2_ViewBinding.ViewModel.DetallesActivityViewModel;
+import com.ulp.tp2_ViewBinding.databinding.ActivityDetallesBinding;
+
+public class DetallesActivity extends AppCompatActivity {
+    private ActivityDetallesBinding binding;
+    private DetallesActivityViewModel viewModel;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        binding = ActivityDetallesBinding.inflate(getLayoutInflater());
+        viewModel = new ViewModelProvider(this).get(DetallesActivityViewModel.class);
+
+        EdgeToEdge.enable(this);
+        setContentView(binding.getRoot());
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.tvAutorLibro), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+
+        viewModel.getMuLibro().observe(this, libro ->{
+            binding.tvTitulo.setText(getString(R.string.titulo_label, libro.getTitulo()));
+            binding.tvAutor.setText(getString(R.string.autor_label, libro.getAutor()));
+            binding.tvGenero.setText(getString(R.string.genero_label, libro.getGenero()));
+            binding.tvAnio.setText(getString(R.string.anio_label, libro.getAnio()));
+            binding.tvDescripcion.setText(libro.getDescripcion());
+            binding.imgPortada.setImageResource(libro.getImagen());
+        });
+
+        viewModel.cargarDatos(getIntent());
+
+        binding.btnVolver.setOnClickListener( boton -> {
+            finish();
+        });
+    }
+}
